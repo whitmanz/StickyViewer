@@ -1,0 +1,11 @@
+# Compiled binaries
+/StickyViewer
+*.app/
+build/
+
+# Local backups and generated files
+*.bak-*
+*.bak
+
+# macOS
+.DS_Store

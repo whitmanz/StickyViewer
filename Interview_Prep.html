@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interview Prep</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  html { background: transparent; }
+  body {
+    font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-weight: 300;
+    color: #1d1d1f;
+    background: rgba(255, 255, 255, 0.62);
+    overflow: hidden;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    position: fixed;
+    top: 10px;
+    right: 16px;
+    z-index: 50;
+    display: flex;
+    gap: 6px;
+    background: rgba(250,250,252,0.92);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 9px;
+    padding: 5px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+    backdrop-filter: blur(8px);
+  }
+  .toolbar button {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    color: #3a3a3c;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid rgba(0,0,0,0.10);
+    border-radius: 6px;
+    padding: 5px 11px;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .toolbar button:hover { background: #0066cc; color: #fff; border-color: #0066cc; }
+  .toolbar button.save { background: #0066cc; color: #fff; border-color: #0066cc; }
+  .toolbar button.save:hover { background: #0057b3; border-color: #0057b3; }
+  .toolbar button.danger:hover { background: #d70015; border-color: #d70015; }
+  #btnSave, #btnCancel { display: none; }
+  body.editing #btnSave, body.editing #btnCancel { display: inline-block; }
+  body.editing #btnEdit, body.editing #btnAddQ, body.editing #btnNew, body.editing #btnImport { display: none; }
+
+  /* ---------- Header ---------- */
+  .head { padding: 20px 30px 0; }
+  .brand {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #86868b;
+  }
+  .hint { font-size: 11.5px; color: #a1a1a6; margin-top: 4px; }
+
+  /* ---------- Content ---------- */
+  .content {
+    height: 100%;
+    overflow-y: auto;
+    padding: 14px 30px 70px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.15) transparent;
+  }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+  .theme-heading {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a1a1a6;
+    margin: 20px 0 10px;
+  }
+  .qa {
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.07);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.45);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .qrow { display: flex; align-items: baseline; gap: 9px; }
+  .qnum {
+    font-size: 13px;
+    color: #a1a1a6;
+    font-variant-numeric: tabular-nums;
+    min-width: 20px;
+  }
+  .lbl {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: #fff;
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+  .q-lbl { background: #0066cc; }
+  .a-lbl { background: #8e8e93; }
+  .q-text {
+    flex: 1;
+    font-size: 15.5px;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+  .arow { display: flex; gap: 9px; margin-top: 10px; }
+  .a-lbl { margin-top: 3px; align-self: flex-start; }
+  .answer { flex: 1; }
+  .prow { display: flex; align-items: flex-start; gap: 8px; }
+  .answer p {
+    flex: 1;
+    font-size: 13.5px;
+    line-height: 1.62;
+    margin-bottom: 7px;
+    color: #2c2c2e;
+  }
+  .mini {
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1;
+    color: #a1a1a6;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    padding: 3px 6px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.12s ease, color 0.12s ease, background 0.12s ease;
+  }
+  body.editing .mini { opacity: 1; }
+  .mini:hover { color: #d70015; background: rgba(215,0,21,0.08); }
+
+  /* ---------- Edit mode ---------- */
+  body.editing [contenteditable="true"] {
+    outline: 1px solid rgba(0,102,204,0.32);
+    outline-offset: 3px;
+    border-radius: 2px;
+    background: rgba(0,102,204,0.035);
+    cursor: text;
+  }
+  body.editing [contenteditable="true"]:focus {
+    outline: 2px solid rgba(0,102,204,0.65);
+    background: #fff;
+  }
+  .edit-controls { display: none; gap: 6px; margin-top: 12px; }
+  body.editing .edit-controls { display: flex; }
+  .edit-controls button {
+    font-family: inherit;
+    font-size: 11px;
+    color: #0066cc;
+    background: rgba(0,102,204,0.06);
+    border: 1px solid rgba(0,102,204,0.20);
+    border-radius: 5px;
+    padding: 3px 9px;
+    cursor: pointer;
+  }
+  .edit-controls button:hover { background: rgba(0,102,204,0.14); }
+  .edit-controls button.danger { color: #d70015; background: rgba(215,0,21,0.05); border-color: rgba(215,0,21,0.18); }
+  .edit-controls button.danger:hover { background: rgba(215,0,21,0.13); }
+
+  .save-status {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    font-size: 12px;
+    padding: 7px 16px;
+    border-radius: 8px;
+    background: rgba(29,29,31,0.88);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  .save-status.show { opacity: 1; }
+  .save-status.err { background: rgba(215,0,21,0.92); }
+</style>
+</head>
+<body>
+<div class="toolbar" id="toolbar">
+  <button id="btnImport" title="Import questions from a Word .docx">Import Word</button>
+  <button id="btnEdit" title="Toggle editing mode">Edit</button>
+  <button id="btnAddQ" title="Add a question at the end">+ Question</button>
+  <button id="btnNew" class="danger" title="Reset to the blank sample template">New interview</button>
+  <button id="btnSave" class="save" title="Save changes to file (⌘S)">Save</button>
+  <button id="btnCancel" title="Discard changes and reload">Cancel</button>
+</div>
+<div class="save-status" id="saveStatus"></div>
+<div class="head">
+  <div class="brand">Interview Prep</div>
+  <div class="hint" id="hint">Click Edit to write your own questions and answers. Sample content below.</div>
+</div>
+<main class="content" id="content"></main>
+
+<script>
+let DATA = /*DATA_START*/[
+  {
+    "theme": "Interview Prep",
+    "items": [
+      {
+        "q": "Sample question — replace this with your own question.",
+        "a": [
+          "Sample answer — replace with your answer. Each question keeps its own answer, and you can add more paragraphs."
+        ]
+      }
+    ]
+  }
+]/*DATA_END*/;
+
+const SAMPLE = JSON.parse(JSON.stringify(DATA));
+
+const content = document.getElementById('content');
+const hint = document.getElementById('hint');
+const btnImport = document.getElementById('btnImport');
+const btnEdit = document.getElementById('btnEdit');
+const btnAddQ = document.getElementById('btnAddQ');
+const btnNew = document.getElementById('btnNew');
+const btnSave = document.getElementById('btnSave');
+const btnCancel = document.getElementById('btnCancel');
+const saveStatus = document.getElementById('saveStatus');
+let editing = false;
+
+function markEditable(el) {
+  if (el) {
+    el.setAttribute('contenteditable', editing ? 'true' : 'false');
+    el.spellcheck = false;
+  }
+}
+
+function render() {
+  content.innerHTML = '';
+  let n = 0;
+  DATA.forEach(group => {
+    const sec = document.createElement('section');
+    sec.className = 'theme-section';
+    const h = document.createElement('h2');
+    h.className = 'theme-heading';
+    h.textContent = group.theme;
+    sec.appendChild(h);
+
+    group.items.forEach(item => {
+      n++;
+      const card = document.createElement('div');
+      card.className = 'qa';
+
+      // Question row
+      const qrow = document.createElement('div');
+      qrow.className = 'qrow';
+      const qnum = document.createElement('span');
+      qnum.className = 'qnum';
+      qnum.textContent = n + '.';
+      const qlbl = document.createElement('span');
+      qlbl.className = 'lbl q-lbl';
+      qlbl.textContent = 'Q';
+      const qtext = document.createElement('div');
+      qtext.className = 'q-text editable';
+      qtext.dataset.field = 'q';
+      qtext.textContent = item.q;
+      markEditable(qtext);
+      qrow.appendChild(qnum); qrow.appendChild(qlbl); qrow.appendChild(qtext);
+      card.appendChild(qrow);
+
+      // Answer rows (bound to this question)
+      const arow = document.createElement('div');
+      arow.className = 'arow';
+      const albl = document.createElement('span');
+      albl.className = 'lbl a-lbl';
+      albl.textContent = 'A';
+      const ans = document.createElement('div');
+      ans.className = 'answer';
+      item.a.forEach((txt, pi) => {
+        const prow = document.createElement('div');
+        prow.className = 'prow';
+        const p = document.createElement('p');
+        p.className = 'p-text editable';
+        p.dataset.field = 'a';
+        p.dataset.pi = pi;
+        p.textContent = txt;
+        markEditable(p);
+        const del = document.createElement('button');
+        del.className = 'mini act-del-p';
+        del.textContent = '×';
+        del.title = 'Delete this paragraph';
+        prow.appendChild(p); prow.appendChild(del);
+        ans.appendChild(prow);
+      });
+      arow.appendChild(albl); arow.appendChild(ans);
+      card.appendChild(arow);
+
+      // Per-question controls
+      const ctrl = document.createElement('div');
+      ctrl.className = 'edit-controls';
+      ctrl.innerHTML =
+        '<button class="act-add-p">+ paragraph</button>' +
+        '<button class="act-add-q">+ question</button>' +
+        '<button class="act-del-q danger">delete question</button>';
+      card.appendChild(ctrl);
+
+      sec.appendChild(card);
+    });
+    content.appendChild(sec);
+  });
+  updateHint();
+}
+
+function updateHint() {
+  const total = DATA.reduce((s, g) => s + g.items.length, 0);
+  if (editing) hint.textContent = 'Editing — changes are not saved until you press Save (⌘S).';
+  else if (total === 1 && DATA[0].items[0].q === SAMPLE[0].items[0].q) hint.textContent = 'Sample content below. Click Edit to write your own questions and answers.';
+  else hint.textContent = total + ' question' + (total === 1 ? '' : 's') + ' — click Edit to change, or New interview to reset.';
+}
+
+// ---- edit mode ----
+function setEditing(on) {
+  editing = on;
+  document.body.classList.toggle('editing', on);
+  document.querySelectorAll('.editable').forEach(markEditable);
+  updateHint();
+}
+btnEdit.addEventListener('click', () => setEditing(true));
+btnCancel.addEventListener('click', () => location.reload());
+
+// ---- import from Word (native file picker -> parsed DATA) ----
+btnImport.addEventListener('click', () => {
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stickyBridge) {
+    window.webkit.messageHandlers.stickyBridge.postMessage({ action: 'import' });
+  } else {
+    flash('Import works in the app only.', true);
+  }
+});
+window.loadImportedData = function(data) {
+  DATA = data;
+  setEditing(true);
+  render();
+  flash('Imported ' + DATA.reduce((s,g)=>s+g.items.length,0) + ' questions — review and Save.');
+};
+window.importFailed = function(msg) { flash(msg, true); };
+
+function flash(msg, isErr) {
+  saveStatus.textContent = msg;
+  saveStatus.classList.toggle('err', !!isErr);
+  saveStatus.classList.add('show');
+  clearTimeout(flash._t);
+  flash._t = setTimeout(() => saveStatus.classList.remove('show'), 2600);
+}
+
+// ---- rebuild DATA from DOM (answer stays bound to its question) ----
+function rebuildData() {
+  const out = [];
+  content.querySelectorAll('.theme-section').forEach(sec => {
+    const theme = sec.querySelector('.theme-heading').textContent.trim();
+    const items = [];
+    sec.querySelectorAll('.qa').forEach(card => {
+      const q = card.querySelector('.q-text').textContent.trim();
+      const a = Array.from(card.querySelectorAll('.answer .p-text')).map(p => p.textContent.trim());
+      items.push({ q, a });
+    });
+    out.push({ theme, items });
+  });
+  return out;
+}
+
+function save() {
+  const data = rebuildData();
+  const payload = JSON.stringify(data, null, 2);
+  if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stickyBridge) {
+    window.webkit.messageHandlers.stickyBridge.postMessage({ action: 'save', data: payload });
+  } else {
+    flash('Not running in the app — data copied to clipboard.', false);
+    if (navigator.clipboard) navigator.clipboard.writeText(payload).catch(() => {});
+  }
+}
+btnSave.addEventListener('click', save);
+window.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (editing) save(); }
+});
+window.savedToDisk = function(ok, msg) {
+  flash(ok ? 'Saved to file ✓' : ('Save failed: ' + msg), !ok);
+  if (ok) setEditing(false);
+};
+
+// ---- add / delete question and paragraph ----
+function newQuestion(q, a) {
+  const card = document.createElement('div');
+  card.className = 'qa';
+  card.innerHTML =
+    '<div class="qrow"><span class="qnum"></span><span class="lbl q-lbl">Q</span>' +
+      '<div class="q-text editable" data-field="q" contenteditable="true"></div></div>' +
+    '<div class="arow"><span class="lbl a-lbl">A</span><div class="answer"></div></div>' +
+    '<div class="edit-controls">' +
+      '<button class="act-add-p">+ paragraph</button>' +
+      '<button class="act-add-q">+ question</button>' +
+      '<button class="act-del-q danger">delete question</button>' +
+    '</div>';
+  card.querySelector('.q-text').textContent = q;
+  (a || ['']).forEach(t => {
+    const prow = document.createElement('div');
+    prow.className = 'prow';
+    const p = document.createElement('p');
+    p.className = 'p-text editable';
+    p.dataset.field = 'a';
+    p.textContent = t;
+    markEditable(p);
+    const del = document.createElement('button');
+    del.className = 'mini act-del-p';
+    del.textContent = '×';
+    del.title = 'Delete this paragraph';
+    prow.appendChild(p); prow.appendChild(del);
+    card.querySelector('.answer').appendChild(prow);
+  });
+  markEditable(card.querySelector('.q-text'));
+  return card;
+}
+
+function renumber() {
+  let i = 0;
+  content.querySelectorAll('.qa').forEach(card => {
+    i++;
+    card.querySelector('.qnum').textContent = i + '.';
+  });
+}
+
+function addQuestionAtEnd() {
+  const sec = content.querySelector('.theme-section');
+  if (!sec) return;
+  const card = newQuestion('New question — type here.', ['Answer — type here.']);
+  sec.appendChild(card);
+  renumber();
+  card.querySelector('.q-text').focus();
+}
+
+btnAddQ.addEventListener('click', () => { setEditing(true); addQuestionAtEnd(); });
+
+btnNew.addEventListener('click', () => {
+  if (!window.confirm('Reset to the blank sample template? This discards current questions.')) return;
+  DATA = JSON.parse(JSON.stringify(SAMPLE));
+  render();
+  setEditing(false);
+  flash('Reset to blank template — press Save to keep it.');
+});
+
+content.addEventListener('click', e => {
+  if (!editing) return;
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  const card = btn.closest('.qa');
+  if (btn.classList.contains('act-add-p')) {
+    const ans = card.querySelector('.answer');
+    const prow = document.createElement('div');
+    prow.className = 'prow';
+    const p = document.createElement('p');
+    p.className = 'p-text editable';
+    p.dataset.field = 'a';
+    p.textContent = 'New paragraph — type here.';
+    markEditable(p);
+    const del = document.createElement('button');
+    del.className = 'mini act-del-p';
+    del.textContent = '×';
+    del.title = 'Delete this paragraph';
+    prow.appendChild(p); prow.appendChild(del);
+    ans.appendChild(prow);
+    p.focus();
+  } else if (btn.classList.contains('act-del-p')) {
+    const prow = btn.closest('.prow');
+    if (prow) { prow.remove(); flash('Paragraph deleted — Save to keep.'); }
+  } else if (btn.classList.contains('act-add-q')) {
+    const card2 = newQuestion('New question — type here.', ['Answer — type here.']);
+    if (card && card.nextSibling) card.parentNode.insertBefore(card2, card.nextSibling);
+    else content.querySelector('.theme-section').appendChild(card2);
+    renumber();
+    card2.querySelector('.q-text').focus();
+  } else if (btn.classList.contains('act-del-q')) {
+    if (card) { card.remove(); renumber(); flash('Question deleted — Save to keep.'); }
+  }
+});
+
+render();
+</script>
+</body>
+</html>
