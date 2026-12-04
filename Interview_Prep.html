@@ -15,8 +15,73 @@
     background: rgba(255, 255, 255, 0.62);
     overflow: hidden;
   }
+  .app { display: flex; height: 100vh; }
 
-  /* ---------- Toolbar ---------- */
+  /* ---------- Sidebar ---------- */
+  .sidebar {
+    width: 208px;
+    flex-shrink: 0;
+    background: rgba(245, 245, 247, 0.75);
+    overflow-y: auto;
+    padding: 18px 0 24px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0,0,0,0.15) transparent;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+  .brand {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6e6e73;
+    padding: 0 16px 4px;
+  }
+  .hint { font-size: 11px; line-height: 1.4; color: #a1a1a6; padding: 0 16px 12px; }
+  .theme-group {
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #a1a1a6;
+    padding: 14px 16px 5px;
+  }
+  .qlink {
+    display: block;
+    padding: 5px 16px 5px 22px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #3a3a3c;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.12s ease, color 0.12s ease;
+    border-left: 2px solid transparent;
+  }
+  .qlink:hover { color: #000; background: rgba(0,0,0,0.04); }
+  .qlink.active {
+    color: #0066cc;
+    background: rgba(0,102,204,0.07);
+    border-left-color: #0066cc;
+  }
+  .qlink .qnum {
+    display: inline-block;
+    width: 20px;
+    font-variant-numeric: tabular-nums;
+    color: #a1a1a6;
+  }
+  .qlink.active .qnum { color: #0066cc; }
+
+  /* ---------- Divider ---------- */
+  .divider {
+    width: 6px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    background: transparent;
+    transition: background 0.15s ease;
+  }
+  .divider:hover, .divider.dragging { background: rgba(0, 102, 204, 0.22); }
+
+  /* ---------- Main toolbar ---------- */
   .toolbar {
     position: fixed;
     top: 10px;
@@ -31,7 +96,7 @@
     box-shadow: 0 4px 18px rgba(0,0,0,0.10);
     backdrop-filter: blur(8px);
   }
-  .toolbar button {
+  .toolbar button, .formatbar button {
     font-family: inherit;
     font-size: 12px;
     font-weight: 400;
@@ -46,31 +111,43 @@
   .toolbar button:hover { background: #0066cc; color: #fff; border-color: #0066cc; }
   .toolbar button.save { background: #0066cc; color: #fff; border-color: #0066cc; }
   .toolbar button.save:hover { background: #0057b3; border-color: #0057b3; }
-  .toolbar button.danger:hover { background: #d70015; border-color: #d70015; }
+  .toolbar button.danger:hover { background: #d70015; color: #fff; border-color: #d70015; }
   #btnSave, #btnCancel { display: none; }
   body.editing #btnSave, body.editing #btnCancel { display: inline-block; }
   body.editing #btnEdit, body.editing #btnAddQ, body.editing #btnNew, body.editing #btnImport { display: none; }
 
-  /* ---------- Header ---------- */
-  .head { padding: 20px 30px 0; }
-  .brand {
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #86868b;
+  /* ---------- Format toolbar (edit mode only) ---------- */
+  .formatbar {
+    position: fixed;
+    top: 48px;
+    right: 16px;
+    z-index: 50;
+    display: none;
+    gap: 4px;
+    background: rgba(250,250,252,0.92);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 9px;
+    padding: 5px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.10);
+    backdrop-filter: blur(8px);
   }
-  .hint { font-size: 11.5px; color: #a1a1a6; margin-top: 4px; }
+  body.editing .formatbar { display: flex; }
+  .formatbar button { min-width: 32px; padding: 5px 9px; font-size: 13px; }
+  .formatbar button:hover { background: #0066cc; color: #fff; border-color: #0066cc; }
+  .formatbar .sep { width: 1px; background: rgba(0,0,0,0.10); margin: 2px 3px; }
 
   /* ---------- Content ---------- */
   .content {
-    height: 100%;
+    flex: 1;
+    min-width: 0;
     overflow-y: auto;
-    padding: 14px 30px 70px;
+    padding: 26px 30px 70px;
     scrollbar-width: thin;
     scrollbar-color: rgba(0,0,0,0.15) transparent;
   }
   .content::-webkit-scrollbar { width: 4px; }
   .content::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 2px; }
+  .theme-section { margin-bottom: 8px; }
   .theme-heading {
     font-size: 13px;
     font-weight: 400;
@@ -86,7 +163,10 @@
     background: rgba(255,255,255,0.45);
     padding: 14px 16px;
     margin-bottom: 12px;
+    scroll-margin-top: 12px;
   }
+  @keyframes flash { 0% { border-color: #0066cc; background: rgba(0,102,204,0.10); } 100% { border-color: rgba(0,0,0,0.07); background: rgba(255,255,255,0.45); } }
+  .qa.flash { animation: flash 0.85s ease; }
   .qrow { display: flex; align-items: baseline; gap: 9px; }
   .qnum {
     font-size: 13px;
@@ -112,7 +192,7 @@
   }
   .arow { display: flex; gap: 9px; margin-top: 10px; }
   .a-lbl { margin-top: 3px; align-self: flex-start; }
-  .answer { flex: 1; }
+  .answer { flex: 1; min-width: 0; }
   .prow { display: flex; align-items: flex-start; gap: 8px; }
   .answer p {
     flex: 1;
@@ -121,6 +201,7 @@
     margin-bottom: 7px;
     color: #2c2c2e;
   }
+  .answer p b, .answer p strong, .q-text b, .q-text strong { font-weight: 600; }
   .mini {
     font-family: inherit;
     font-size: 11px;
@@ -187,18 +268,29 @@
 <body>
 <div class="toolbar" id="toolbar">
   <button id="btnImport" title="Import questions from a Word .docx">Import Word</button>
-  <button id="btnEdit" title="Toggle editing mode">Edit</button>
+  <button id="btnEdit" title="Start editing">Edit</button>
   <button id="btnAddQ" title="Add a question at the end">+ Question</button>
   <button id="btnNew" class="danger" title="Reset to the blank sample template">New interview</button>
   <button id="btnSave" class="save" title="Save changes to file (⌘S)">Save</button>
   <button id="btnCancel" title="Discard changes and reload">Cancel</button>
 </div>
-<div class="save-status" id="saveStatus"></div>
-<div class="head">
-  <div class="brand">Interview Prep</div>
-  <div class="hint" id="hint">Click Edit to write your own questions and answers. Sample content below.</div>
+<div class="formatbar" id="formatbar">
+  <button data-cmd="bold" title="Bold (⌘B)"><b>B</b></button>
+  <button data-cmd="italic" title="Italic (⌘I)"><i>I</i></button>
+  <button data-cmd="underline" title="Underline (⌘U)"><u>U</u></button>
+  <div class="sep"></div>
+  <button data-cmd="removeFormat" title="Clear formatting">⌫ Format</button>
 </div>
-<main class="content" id="content"></main>
+<div class="save-status" id="saveStatus"></div>
+
+<div class="app">
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">Interview Prep</div>
+    <div class="hint" id="hint">Click Edit to write your own questions and answers.</div>
+  </nav>
+  <div class="divider" id="divider"></div>
+  <main class="content" id="content"></main>
+</div>
 
 <script>
 let DATA = /*DATA_START*/[
@@ -206,9 +298,9 @@ let DATA = /*DATA_START*/[
     "theme": "Interview Prep",
     "items": [
       {
-        "q": "Sample question — replace this with your own question.",
+        "q": "Sample question — type your question here.",
         "a": [
-          "Sample answer — replace with your answer. Each question keeps its own answer, and you can add more paragraphs."
+          "Sample answer — select any text and press ⌘B, ⌘I or ⌘U to make it bold, italic or underlined. Click Edit to replace this with your own answer."
         ]
       }
     ]
@@ -218,6 +310,7 @@ let DATA = /*DATA_START*/[
 const SAMPLE = JSON.parse(JSON.stringify(DATA));
 
 const content = document.getElementById('content');
+const sidebar = document.getElementById('sidebar');
 const hint = document.getElementById('hint');
 const btnImport = document.getElementById('btnImport');
 const btnEdit = document.getElementById('btnEdit');
@@ -237,6 +330,7 @@ function markEditable(el) {
 
 function render() {
   content.innerHTML = '';
+  sidebar.querySelectorAll('.theme-group, .qlink').forEach(el => el.remove());
   let n = 0;
   DATA.forEach(group => {
     const sec = document.createElement('section');
@@ -246,12 +340,18 @@ function render() {
     h.textContent = group.theme;
     sec.appendChild(h);
 
+    const gdiv = document.createElement('div');
+    gdiv.className = 'theme-group';
+    gdiv.textContent = group.theme;
+    sidebar.appendChild(gdiv);
+
     group.items.forEach(item => {
       n++;
+      const id = 'q' + n;
       const card = document.createElement('div');
       card.className = 'qa';
+      card.id = id;
 
-      // Question row
       const qrow = document.createElement('div');
       qrow.className = 'qrow';
       const qnum = document.createElement('span');
@@ -263,12 +363,11 @@ function render() {
       const qtext = document.createElement('div');
       qtext.className = 'q-text editable';
       qtext.dataset.field = 'q';
-      qtext.textContent = item.q;
+      qtext.innerHTML = item.q;
       markEditable(qtext);
       qrow.appendChild(qnum); qrow.appendChild(qlbl); qrow.appendChild(qtext);
       card.appendChild(qrow);
 
-      // Answer rows (bound to this question)
       const arow = document.createElement('div');
       arow.className = 'arow';
       const albl = document.createElement('span');
@@ -283,7 +382,7 @@ function render() {
         p.className = 'p-text editable';
         p.dataset.field = 'a';
         p.dataset.pi = pi;
-        p.textContent = txt;
+        p.innerHTML = txt;
         markEditable(p);
         const del = document.createElement('button');
         del.className = 'mini act-del-p';
@@ -295,7 +394,6 @@ function render() {
       arow.appendChild(albl); arow.appendChild(ans);
       card.appendChild(arow);
 
-      // Per-question controls
       const ctrl = document.createElement('div');
       ctrl.className = 'edit-controls';
       ctrl.innerHTML =
@@ -303,8 +401,14 @@ function render() {
         '<button class="act-add-q">+ question</button>' +
         '<button class="act-del-q danger">delete question</button>';
       card.appendChild(ctrl);
-
       sec.appendChild(card);
+
+      const link = document.createElement('a');
+      link.className = 'qlink';
+      link.href = '#' + id;
+      link.dataset.target = id;
+      link.innerHTML = '<span class="qnum">' + n + '.</span>' + item.q;
+      sidebar.appendChild(link);
     });
     content.appendChild(sec);
   });
@@ -313,10 +417,65 @@ function render() {
 
 function updateHint() {
   const total = DATA.reduce((s, g) => s + g.items.length, 0);
-  if (editing) hint.textContent = 'Editing — changes are not saved until you press Save (⌘S).';
+  if (editing) hint.textContent = 'Editing — select text and use B / I / U. Not saved until Save (⌘S).';
   else if (total === 1 && DATA[0].items[0].q === SAMPLE[0].items[0].q) hint.textContent = 'Sample content below. Click Edit to write your own questions and answers.';
-  else hint.textContent = total + ' question' + (total === 1 ? '' : 's') + ' — click Edit to change, or New interview to reset.';
+  else hint.textContent = total + ' question' + (total === 1 ? '' : 's') + ' — click one to jump.';
 }
+
+// ---- sidebar: click to jump + active ----
+sidebar.addEventListener('click', e => {
+  const link = e.target.closest('.qlink');
+  if (!link) return;
+  e.preventDefault();
+  const target = document.getElementById(link.dataset.target);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  target.classList.remove('flash');
+  void target.offsetWidth;
+  target.classList.add('flash');
+  document.querySelectorAll('.qlink.active').forEach(el => el.classList.remove('active'));
+  link.classList.add('active');
+});
+
+// ---- scroll spy: highlight the question currently in view ----
+content.addEventListener('scroll', () => {
+  const cards = Array.from(content.querySelectorAll('.qa'));
+  const links = Array.from(sidebar.querySelectorAll('.qlink'));
+  if (!cards.length) return;
+  const top = content.getBoundingClientRect().top + 40;
+  let idx = 0;
+  for (let i = 0; i < cards.length; i++) {
+    if (cards[i].getBoundingClientRect().top <= top) idx = i;
+  }
+  document.querySelectorAll('.qlink.active').forEach(el => el.classList.remove('active'));
+  if (links[idx]) links[idx].classList.add('active');
+});
+
+// ---- draggable divider ----
+const divider = document.getElementById('divider');
+let resizing = false;
+divider.addEventListener('mousedown', e => {
+  resizing = true;
+  divider.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+  e.preventDefault();
+});
+window.addEventListener('mousemove', e => {
+  if (!resizing) return;
+  const w = Math.min(400, Math.max(140, e.clientX));
+  sidebar.style.width = w + 'px';
+  try { localStorage.setItem('sidebarWidth', String(w)); } catch (err) {}
+});
+window.addEventListener('mouseup', () => {
+  if (!resizing) return;
+  resizing = false;
+  divider.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+try {
+  const savedW = parseInt(localStorage.getItem('sidebarWidth'), 10);
+  if (savedW) sidebar.style.width = savedW + 'px';
+} catch (err) {}
 
 // ---- edit mode ----
 function setEditing(on) {
@@ -328,6 +487,14 @@ function setEditing(on) {
 btnEdit.addEventListener('click', () => setEditing(true));
 btnCancel.addEventListener('click', () => location.reload());
 
+// ---- rich text formatting ----
+document.getElementById('formatbar').addEventListener('mousedown', e => {
+  const btn = e.target.closest('button[data-cmd]');
+  if (!btn) return;
+  e.preventDefault(); // keep selection inside the editable field
+  document.execCommand(btn.dataset.cmd, false, null);
+});
+
 // ---- import from Word (native file picker -> parsed DATA) ----
 btnImport.addEventListener('click', () => {
   if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.stickyBridge) {
@@ -336,10 +503,16 @@ btnImport.addEventListener('click', () => {
     flash('Import works in the app only.', true);
   }
 });
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
 window.loadImportedData = function(data) {
-  DATA = data;
-  setEditing(true);
+  DATA = data.map(g => ({
+    theme: g.theme,
+    items: g.items.map(it => ({ q: escapeHtml(it.q), a: it.a.map(escapeHtml) }))
+  }));
   render();
+  setEditing(true);
   flash('Imported ' + DATA.reduce((s,g)=>s+g.items.length,0) + ' questions — review and Save.');
 };
 window.importFailed = function(msg) { flash(msg, true); };
@@ -352,15 +525,15 @@ function flash(msg, isErr) {
   flash._t = setTimeout(() => saveStatus.classList.remove('show'), 2600);
 }
 
-// ---- rebuild DATA from DOM (answer stays bound to its question) ----
+// ---- rebuild DATA from DOM (answer stays bound to its question, formatting kept as HTML) ----
 function rebuildData() {
   const out = [];
   content.querySelectorAll('.theme-section').forEach(sec => {
     const theme = sec.querySelector('.theme-heading').textContent.trim();
     const items = [];
     sec.querySelectorAll('.qa').forEach(card => {
-      const q = card.querySelector('.q-text').textContent.trim();
-      const a = Array.from(card.querySelectorAll('.answer .p-text')).map(p => p.textContent.trim());
+      const q = card.querySelector('.q-text').innerHTML.trim();
+      const a = Array.from(card.querySelectorAll('.answer .p-text')).map(p => p.innerHTML.trim());
       items.push({ q, a });
     });
     out.push({ theme, items });
@@ -380,7 +553,13 @@ function save() {
 }
 btnSave.addEventListener('click', save);
 window.addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (editing) save(); }
+  if (!(e.metaKey || e.ctrlKey)) return;
+  const k = e.key.toLowerCase();
+  if (k === 's') { e.preventDefault(); if (editing) save(); return; }
+  if (editing && (k === 'b' || k === 'i' || k === 'u')) {
+    e.preventDefault();
+    document.execCommand({ b: 'bold', i: 'italic', u: 'underline' }[k], false, null);
+  }
 });
 window.savedToDisk = function(ok, msg) {
   flash(ok ? 'Saved to file ✓' : ('Save failed: ' + msg), !ok);
@@ -400,14 +579,14 @@ function newQuestion(q, a) {
       '<button class="act-add-q">+ question</button>' +
       '<button class="act-del-q danger">delete question</button>' +
     '</div>';
-  card.querySelector('.q-text').textContent = q;
+  card.querySelector('.q-text').innerHTML = q;
   (a || ['']).forEach(t => {
     const prow = document.createElement('div');
     prow.className = 'prow';
     const p = document.createElement('p');
     p.className = 'p-text editable';
     p.dataset.field = 'a';
-    p.textContent = t;
+    p.innerHTML = t;
     markEditable(p);
     const del = document.createElement('button');
     del.className = 'mini act-del-p';
@@ -424,7 +603,16 @@ function renumber() {
   let i = 0;
   content.querySelectorAll('.qa').forEach(card => {
     i++;
-    card.querySelector('.qnum').textContent = i + '.';
+    const num = i + '.';
+    card.querySelector('.qnum').textContent = num;
+    card.id = 'q' + i;
+  });
+  const links = sidebar.querySelectorAll('.qlink');
+  content.querySelectorAll('.qa').forEach((card, idx) => {
+    if (!links[idx]) return;
+    links[idx].dataset.target = card.id;
+    links[idx].href = '#' + card.id;
+    links[idx].innerHTML = '<span class="qnum">' + (idx + 1) + '.</span>' + card.querySelector('.q-text').innerHTML;
   });
 }
 
@@ -436,7 +624,6 @@ function addQuestionAtEnd() {
   renumber();
   card.querySelector('.q-text').focus();
 }
-
 btnAddQ.addEventListener('click', () => { setEditing(true); addQuestionAtEnd(); });
 
 btnNew.addEventListener('click', () => {
