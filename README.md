@@ -9,6 +9,7 @@ A transparent, always-on-top floating window for interview prep. Write questions
 - **In-app editing** — click `Edit` to change any question or answer, add answer paragraphs, insert or delete questions.
 - **Save** (`Cmd+S`) writes changes back to the HTML file and creates a timestamped backup first.
 - **New interview** resets to a blank template with one sample Q&A.
+- Standard text editing inside the window: `Cmd+C/V/X/A/Z` (copy, paste, cut, select all, undo) and the right-click menu work in editable fields.
 - Everything is local. No account, no upload, no network requests.
 
 ## Requirements
